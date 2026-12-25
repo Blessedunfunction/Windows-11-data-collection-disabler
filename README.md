@@ -1,42 +1,41 @@
 ![W11dcd](https://shieldcn.dev/header/surface.svg?title=W11dcd&subtitle=Windows+11+data-collection+disabler&mode=dark)
 
 <p align="center">
-  • <a href="#requirements">Requirements</a> • <a href="#features">Features</a> • <a href="#installation--update">Installation</a> • <a href="#uninstall">Uninstall</a> • <a href="#faq">FAQ</a> • <a href="#disclaimer">Disclaimer</a>
+  • <a href="#requirements">Requirements</a> • <a href="#features">Features</a> • <a href="#installation--update">Installation</a> • <a href="#uninstall">Uninstall</a>
 </p>
 
 # Requirements
 
-* Windows 11
+* [Windows 11]
+* [PowerShell 5.1 or later]
 
 # Features
 
-- Telemetry service disabling** — stops DiagTrack and related services
-- Diagnostic level enforcement** — forces minimum telemetry policy
-- Scheduled task disabling** — blocks Compatibility Appraiser and CEIP triggers
-- Advertising ID removal** — disables per-user ad identifier
-- Activity history blocking** — stops timeline upload and storage
-- Location lockout** — policy-level and consent-store denial
-- Search telemetry blocking** — disables Bing and Cortana data flows
-- Edge telemetry reduction** — lowers browser diagnostic reporting
-- Input personalization blocking** — stops ink/text/contact harvesting
-- Recall/AI analysis blocking** — disables Windows AI data analysis
-- Hosts DNS blocking** — null-routes telemetry domains
-- Firewall egress blocking** — drops telemetry executables outbound
-- Compliance verification** — pass/fail audit of every control
+* [- **Telemetry service disabling** — stops DiagTrack and related services
+- **Diagnostic level enforcement** — forces minimum telemetry policy
+- **Scheduled task disabling** — blocks Compatibility Appraiser and CEIP triggers
+- **Advertising ID removal** — disables per-user ad identifier
+- **Activity history blocking** — stops timeline upload and storage
+- **Location lockout** — policy-level and consent-store denial
+- **Search telemetry blocking** — disables Bing and Cortana data flows
+- **Edge telemetry reduction** — lowers browser diagnostic reporting
+- **Input personalization blocking** — stops ink/text/contact harvesting
+- **Recall/AI analysis blocking** — disables Windows AI data analysis
+- **Hosts DNS blocking** — null-routes telemetry domains
+- **Firewall egress blocking** — drops telemetry executables outbound
+- **Compliance verification** — pass/fail audit of every control]
 
-# Installation
-
-### Choose installation type:
+# Installation / Update
 
 <details open>
-<summary>Usual installation (PowerShell script)</summary>
+<summary>PowerShell Installation</summary>
 
-[Run Windows PowerShell as Administrator and paste the script]
+[Copy the script → Run WindowsPowershell as a administrator → paste the script]
 
 <!-- ============================================================ -->
-<!-- PASTE YOUR POWERSHELL SCRIPT BELOW.                          -->
+<!-- PASTE YOUR INSTALL POWERSHELL SCRIPT BELOW.                  -->
 <!-- KEEP THE ```powershell AND CLOSING ``` LINES INTACT.         -->
-<!-- DO NOT DELETE ANY BLANK LINES.                               -->
+<!-- DO NOT DELETE THEM OR THE SPOILER WILL BREAK.                -->
 <!-- ============================================================ -->
 ```powershell
 [# ============================================================
@@ -638,16 +637,203 @@ while ($running) {
 <!-- STOP PASTING HERE.                                           -->
 <!-- ============================================================ -->
 
-<details>
-<summary>Full installation</summary>
+</details>
 
 # Uninstall
 
-* [PASTE UNINSTALL INSTRUCTIONS]
+<details>
+<summary>Uninstall</summary>
 
-# FAQ
+[PASTE SHORT UNINSTALL INSTRUCTIONS HERE]
 
-* [PASTE FAQ]
+<!-- ============================================================ -->
+<!-- PASTE YOUR UNINSTALL POWERSHELL SCRIPT BELOW.                -->
+<!-- KEEP THE ```powershell AND CLOSING ``` LINES INTACT.         -->
+<!-- ============================================================ -->
+```powershell
+[# Revert Script: Undo Windows 11 Data Collection Disabler
+# Run as Administrator
+
+Write-Host "Starting the revert process..." -ForegroundColor Green
+
+# ============================================================
+# LAYER 1: RESTORE TELEMETRY SERVICES
+# ============================================================
+Write-Host "`n[1/5] Restoring telemetry-related services..." -ForegroundColor Cyan
+
+# DiagTrack's default startup type is Manual (or Automatic on some systems)[reference:0][reference:1]. 
+# Setting it to Manual is the standard way to restore it.
+try {
+    Set-Service -Name "DiagTrack" -StartupType Manual -ErrorAction Stop
+    Start-Service -Name "DiagTrack" -ErrorAction SilentlyContinue
+    Write-Host "  - Restored service: DiagTrack (Manual)" -ForegroundColor Gray
+} catch {
+    Write-Host "  - Could not restore DiagTrack: $($_.Exception.Message)" -ForegroundColor Yellow
+}
+
+# Other services are typically restored to their default states (Manual or Automatic).
+$servicesToRestore = @("dmwappushservice", "WerSvc", "diagnosticshub.standardcollector.service", "Wecsvc", "wercplsupport", "uhssvc", "diagsvc")
+foreach ($svc in $servicesToRestore) {
+    if (Get-Service -Name $svc -ErrorAction SilentlyContinue) {
+        try {
+            Set-Service -Name $svc -StartupType Manual -ErrorAction Stop
+            Start-Service -Name $svc -ErrorAction SilentlyContinue
+            Write-Host "  - Restored service: $svc (Manual)" -ForegroundColor Gray
+        } catch {
+            Write-Host "  - Could not restore $svc : $($_.Exception.Message)" -ForegroundColor Yellow
+        }
+    }
+}
+
+# ============================================================
+# LAYER 2: REMOVE DIAGNOSTIC DATA POLICY
+# ============================================================
+Write-Host "`n[2/5] Removing diagnostic data policy..." -ForegroundColor Cyan
+
+$dcPath = "HKLM:\SOFTWARE\Policies\Microsoft\Windows\DataCollection"
+if (Test-Path $dcPath) {
+    # Deleting the value is the correct way to revert a policy setting[reference:2][reference:3].
+    Remove-ItemProperty -Path $dcPath -Name "AllowTelemetry" -ErrorAction SilentlyContinue
+    Remove-ItemProperty -Path $dcPath -Name "DoNotShowFeedbackNotifications" -ErrorAction SilentlyContinue
+    Write-Host "  - Removed AllowTelemetry and feedback policy values" -ForegroundColor Gray
+}
+
+# ============================================================
+# LAYER 3: RE-ENABLE SCHEDULED TASKS
+# ============================================================
+Write-Host "`n[3/5] Re-enabling telemetry scheduled tasks..." -ForegroundColor Cyan
+
+$tasksToEnable = @(
+    "\Microsoft\Windows\Application Experience\Microsoft Compatibility Appraiser",
+    "\Microsoft\Windows\Application Experience\ProgramDataUpdater",
+    "\Microsoft\Windows\Application Experience\PcsPatchDbTask",
+    "\Microsoft\Windows\DiskDiagnostic\Microsoft-Windows-DiskDiagnosticDataCollector",
+    "\Microsoft\Windows\Customer Experience Improvement Program\Consolidator",
+    "\Microsoft\Windows\Customer Experience Improvement Program\UsbCeip"
+)
+
+foreach ($task in $tasksToEnable) {
+    $parts = $task -split '(?<=\\)(?=[^\\]+$)'
+    $tPath = $parts[0]; $tName = $parts[1]
+    try {
+        $t = Get-ScheduledTask -TaskPath $tPath -TaskName $tName -ErrorAction Stop
+        $t | Enable-ScheduledTask -ErrorAction Stop | Out-Null
+        Write-Host "  - Enabled task: $tName" -ForegroundColor Gray
+    } catch {
+        Write-Host "  - Task not found or could not enable: $task" -ForegroundColor Yellow
+    }
+}
+
+# ============================================================
+# LAYER 4: REMOVE PRIVACY REGISTRY POLICIES
+# ============================================================
+Write-Host "`n[4/5] Removing privacy registry policies..." -ForegroundColor Cyan
+
+function Remove-RegValue {
+    param($Path, $Name)
+    if (Test-Path $Path) {
+        Remove-ItemProperty -Path $Path -Name $Name -ErrorAction SilentlyContinue
+    }
+}
+
+# List of registry values to remove (they will fall back to Windows defaults)[reference:4].
+$regsToRemove = @(
+    @{ P="HKCU:\Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo"; N="Enabled" },
+    @{ P="HKCU:\Software\Microsoft\Windows\CurrentVersion\Privacy"; N="TailoredExperiencesWithDiagnosticDataEnabled" },
+    @{ P="HKCU:\Software\Microsoft\Speech_OneCore\Settings\OnlineSpeechPrivacy"; N="HasAccepted" },
+    @{ P="HKCU:\Software\Microsoft\Input\TIPC"; N="Enabled" },
+    @{ P="HKCU:\Software\Microsoft\InputPersonalization"; N="RestrictImplicitInkCollection" },
+    @{ P="HKCU:\Software\Microsoft\InputPersonalization"; N="RestrictImplicitTextCollection" },
+    @{ P="HKCU:\Software\Microsoft\InputPersonalization\TrainedDataStore"; N="HarvestContacts" },
+    @{ P="HKCU:\Software\Microsoft\Personalization\Settings"; N="AcceptedPrivacyPolicy" },
+    @{ P="HKLM:\SOFTWARE\Policies\Microsoft\Windows\System"; N="PublishUserActivities" },
+    @{ P="HKLM:\SOFTWARE\Policies\Microsoft\Windows\System"; N="UploadUserActivities" },
+    @{ P="HKLM:\SOFTWARE\Policies\Microsoft\Windows\System"; N="EnableActivityFeed" },
+    @{ P="HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced"; N="Start_TrackProgs" },
+    @{ P="HKCU:\SOFTWARE\Microsoft\Siuf\Rules"; N="NumberOfSIUFInPeriod" },
+    @{ P="HKLM:\SOFTWARE\Policies\Microsoft\Edge"; N="DiagnosticData" },
+    @{ P="HKLM:\SOFTWARE\Policies\Microsoft\Edge"; N="PersonalizationReportingEnabled" },
+    @{ P="HKCU:\Software\Microsoft\Windows\CurrentVersion\Search"; N="BingSearchEnabled" },
+    @{ P="HKCU:\Software\Policies\Microsoft\Windows\Explorer"; N="DisableSearchBoxSuggestions" },
+    @{ P="HKLM:\SOFTWARE\Policies\Microsoft\Windows\Windows Search"; N="AllowCortana" },
+    @{ P="HKLM:\SOFTWARE\Policies\Microsoft\Windows\Windows Search"; N="CortanaConsent" },
+    @{ P="HKCU:\Software\Microsoft\Windows\CurrentVersion\SearchSettings"; N="IsDeviceSearchHistoryEnabled" },
+    @{ P="HKLM:\SOFTWARE\Policies\Microsoft\Windows\LocationAndSensors"; N="DisableLocation" },
+    @{ P="HKCU:\Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\location"; N="Value" },
+    @{ P="HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsAI"; N="DisableAIDataAnalysis" }
+)
+
+foreach ($r in $regsToRemove) {
+    Remove-RegValue -Path $r.P -Name $r.N
+    Write-Host "  - Removed value: $($r.N)" -ForegroundColor Gray
+}
+
+# ============================================================
+# LAYER 5: REMOVE NETWORK BLOCKS
+# ============================================================
+Write-Host "`n[5/5] Removing network-level telemetry blocks..." -ForegroundColor Cyan
+
+# Remove firewall rules using Remove-NetFirewallRule[reference:5].
+$firewallRules = @("Block-DiagTrack-Outbound", "Block-CompatTelRunner-Outbound", "Block-WerFault-Outbound")
+foreach ($ruleName in $firewallRules) {
+    if (Get-NetFirewallRule -DisplayName $ruleName -ErrorAction SilentlyContinue) {
+        Remove-NetFirewallRule -DisplayName $ruleName -ErrorAction Stop
+        Write-Host "  - Removed firewall rule: $ruleName" -ForegroundColor Gray
+    }
+}
+
+# Clean the hosts file by removing the telemetry block entries[reference:6].
+$hostsFile = "$env:SystemRoot\System32\drivers\etc\hosts"
+$telemetryDomains = @(
+    "vortex.data.microsoft.com", "settings-win.data.microsoft.com", "watson.telemetry.microsoft.com",
+    "telemetry.microsoft.com", "df.telemetry.microsoft.com", "diagnostics.support.microsoft.com", "feedback.windows.com"
+)
+
+if (Test-Path $hostsFile) {
+    # Create a backup before modifying
+    Copy-Item $hostsFile "$hostsFile.bak" -Force
+    $hostsContent = Get-Content $hostsFile
+    $newHostsContent = @()
+    $skipNext = $false
+
+    foreach ($line in $hostsContent) {
+        if ($line -match "^#\s*Telemetry block:") {
+            $skipNext = $true
+            continue
+        }
+        if ($skipNext) {
+            $skipNext = $false
+            continue
+        }
+        # Also remove any orphaned 0.0.0.0 entries for our domains
+        $isTelemetryEntry = $false
+        foreach ($domain in $telemetryDomains) {
+            if ($line -match "0\.0\.0\.0\s+$([regex]::Escape($domain))") {
+                $isTelemetryEntry = $true
+                break
+            }
+        }
+        if (-not $isTelemetryEntry) {
+            $newHostsContent += $line
+        }
+    }
+    $newHostsContent | Set-Content $hostsFile
+    Write-Host "  - Cleaned hosts file (backup saved as hosts.bak)" -ForegroundColor Gray
+}
+
+# ============================================================
+# SUMMARY
+# ============================================================
+Write-Host "`n==========================================" -ForegroundColor Green
+Write-Host "Revert process complete." -ForegroundColor Green
+Write-Host "==========================================" -ForegroundColor Green
+Write-Host "`nA system restart is highly recommended to ensure all changes are finalized." -ForegroundColor Yellow]
+```
+<!-- ============================================================ -->
+<!-- STOP PASTING HERE.                                           -->
+<!-- ============================================================ -->
+
+</details>
 
 # Disclaimer
 
