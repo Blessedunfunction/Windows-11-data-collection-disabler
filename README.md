@@ -6,12 +6,12 @@
 
 # Requirements
 
-* [Windows 11]
-* [PowerShell 5.1 or later]
+* Windows 11
+* PowerShell 5.1 or later
 
 # Features
 
-* [- **Telemetry service disabling** — stops DiagTrack and related services
+* - **Telemetry service disabling** — stops DiagTrack and related services
 - **Diagnostic level enforcement** — forces minimum telemetry policy
 - **Scheduled task disabling** — blocks Compatibility Appraiser and CEIP triggers
 - **Advertising ID removal** — disables per-user ad identifier
@@ -23,14 +23,14 @@
 - **Recall/AI analysis blocking** — disables Windows AI data analysis
 - **Hosts DNS blocking** — null-routes telemetry domains
 - **Firewall egress blocking** — drops telemetry executables outbound
-- **Compliance verification** — pass/fail audit of every control]
+- **Compliance verification** — pass/fail audit of every control
 
 # Installation / Update
 
 <details open>
 <summary>PowerShell Installation</summary>
 
-[Copy the script → Run WindowsPowershell as a administrator → paste the script]
+Copy the script → Run WindowsPowershell as a administrator → paste the script
 
 <!-- ============================================================ -->
 <!-- PASTE YOUR INSTALL POWERSHELL SCRIPT BELOW.                  -->
@@ -644,7 +644,7 @@ while ($running) {
 <details>
 <summary>Uninstall</summary>
 
-[PASTE SHORT UNINSTALL INSTRUCTIONS HERE]
+Copy the script → Run WindowsPowershell as a administrator → paste the script
 
 <!-- ============================================================ -->
 <!-- PASTE YOUR UNINSTALL POWERSHELL SCRIPT BELOW.                -->
@@ -834,7 +834,3 @@ Write-Host "`nA system restart is highly recommended to ensure all changes are f
 <!-- ============================================================ -->
 
 </details>
-
-# Disclaimer
-
-[Think of disclamer]
