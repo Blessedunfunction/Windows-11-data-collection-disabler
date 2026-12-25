@@ -6,24 +6,40 @@
 
 # Requirements
 
-* OS: Windows 11
-* PowerShell: 5.1 and above
+* Windows 11
 
 # Features
 
-* Feature one description
-* Feature two description (optional)
-* Feature three description (optional)
-* Feature four description
-* Feature five description
-* Advanced installation [parameters](https://example.com)
+- Telemetry service disabling** — stops DiagTrack and related services
+- Diagnostic level enforcement** — forces minimum telemetry policy
+- Scheduled task disabling** — blocks Compatibility Appraiser and CEIP triggers
+- Advertising ID removal** — disables per-user ad identifier
+- Activity history blocking** — stops timeline upload and storage
+- Location lockout** — policy-level and consent-store denial
+- Search telemetry blocking** — disables Bing and Cortana data flows
+- Edge telemetry reduction** — lowers browser diagnostic reporting
+- Input personalization blocking** — stops ink/text/contact harvesting
+- Recall/AI analysis blocking** — disables Windows AI data analysis
+- Hosts DNS blocking** — null-routes telemetry domains
+- Firewall egress blocking** — drops telemetry executables outbound
+- Compliance verification** — pass/fail audit of every control
 
-# Installation / Update
+# Installation
 
-### Run Windows PowerShell as Administrator and paste the script.
+### Choose installation type:
 
 <details open>
-<summary># ============================================================
+<summary>Usual installation (PowerShell script)</summary>
+
+[Run Windows PowerShell as Administrator and paste the script]
+
+<!-- ============================================================ -->
+<!-- PASTE YOUR POWERSHELL SCRIPT BELOW.                          -->
+<!-- KEEP THE ```powershell AND CLOSING ``` LINES INTACT.         -->
+<!-- DO NOT DELETE ANY BLANK LINES.                               -->
+<!-- ============================================================ -->
+```powershell
+[# ============================================================
 # Windows 11 Data Collection Disabler — Interactive Menu Edition
 # Defense-in-Depth Telemetry Reduction Tool
 # ============================================================
@@ -616,4 +632,23 @@ while ($running) {
             Start-Sleep -Milliseconds 800
         }
     }
-}</summary>
+}]
+```
+<!-- ============================================================ -->
+<!-- STOP PASTING HERE.                                           -->
+<!-- ============================================================ -->
+
+<details>
+<summary>Full installation</summary>
+
+# Uninstall
+
+* [PASTE UNINSTALL INSTRUCTIONS]
+
+# FAQ
+
+* [PASTE FAQ]
+
+# Disclaimer
+
+[Think of disclamer]
